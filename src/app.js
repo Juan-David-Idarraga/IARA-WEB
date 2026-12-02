@@ -37,6 +37,13 @@ const pieces = [
     image: 'vestido hombre.jpg', gallery: ['vestido hombre.jpg', 'vestido hombre 2.jpg'],
     alt: 'Sastrería de autor de IARA en negro y burdeos',
     description: 'Un universo imaginado que toma forma en el vestuario. Noxviria reúne narrativa, identidad visual y sastrería en una exploración de diseño de autor.'
+  },
+  {
+    id: 'vestido-blanco', name: 'Vestido Blanco', price: null,
+    subtitle: 'Silueta luminosa · Confección artesanal', category: 'moulage',
+    image: 'vestido blanco.jpg', gallery: ['vestido blanco.jpg', 'vestido blanco 2.jpg', 'vestido blanco 3.jpg'],
+    alt: 'Vestido Blanco de IARA con corsé y tocado escultórico de hojas',
+    description: 'Una silueta luminosa donde la estructura del corsé se encuentra con la delicadeza de la tela. Confección artesanal a medida, desde una conversación contigo.'
   }
 ];
 
@@ -66,8 +73,59 @@ let formDraft = { name: '', type: '', story: '' };
 const header = document.querySelector('.site-header');
 const menuToggle = document.querySelector('.mobile-menu');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const whatsappURL = 'https://wa.me/56932918886?text=Hola%20IARA%2C%20me%20gustar%C3%ADa%20consultar%20por%20una%20prenda%20a%20medida.';
 let closeTimer;
 let isClosing = false;
+
+// El contenido es visible por defecto: solo se prepara el reveal si está disponible.
+let revealObserver;
+function setupScrollReveal() {
+  revealObserver?.disconnect();
+  const blocks = document.querySelectorAll('main > section:not(.hero), .work-card, .collection-list button, .atelier-folder, .story-folder-card');
+  if (reducedMotion.matches || !('IntersectionObserver' in window)) {
+    blocks.forEach(block => block.classList.remove('reveal-ready', 'is-revealed'));
+    return;
+  }
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
+  blocks.forEach(block => {
+    const siblings = [...block.parentElement.children].filter(sibling => sibling.matches('.work-card, .collection-list button, .story-folder-card'));
+    block.style.setProperty('--reveal-delay', `${Math.max(0, siblings.indexOf(block)) % 3 * 75}ms`);
+    block.classList.add('reveal-ready');
+    revealObserver.observe(block);
+  });
+}
+reducedMotion.addEventListener('change', () => {
+  setupScrollReveal();
+  if (reducedMotion.matches) document.getAnimations().forEach(animation => animation.cancel());
+});
+document.addEventListener('focusin', event => {
+  for (let element = event.target; element instanceof Element; element = element.parentElement) {
+    if (element.classList.contains('reveal-ready')) {
+      element.classList.add('is-revealed');
+      revealObserver?.unobserve(element);
+    }
+  }
+});
+setupScrollReveal();
+
+function animateArrival(element) {
+  if (!element || reducedMotion.matches || !element.animate) return;
+  element.getAnimations().forEach(animation => animation.cancel());
+  element.animate([{ opacity: 0, transform: 'translateY(8px) rotate(.2deg)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.22,1,.36,1)' });
+}
+
+function setPhoto(image, url, alt) {
+  if (image.getAttribute('src') === url) return;
+  image.onload = () => animateArrival(image);
+  image.src = url;
+  if (alt) image.alt = alt;
+}
 
 function updateHeader() { header.classList.toggle('is-scrolled', window.scrollY > 36); }
 window.addEventListener('scroll', updateHeader, { passive: true });
@@ -112,9 +170,9 @@ function renderFolderCard(name) {
   card.querySelector('[data-folder-tap]').setAttribute('aria-label', `${state.title}: ${next ? `ver lámina ${next} de ${state.images.length}` : 'volver a portada'}`);
   if (!isCover) {
     const image = card.querySelector('[data-folder-img]');
-    image.src = state.images[state.index - 1];
-    image.alt = `${state.title} · Lámina ${state.index} de ${state.images.length}`;
+    setPhoto(image, state.images[state.index - 1], `${state.title} · Lámina ${state.index} de ${state.images.length}`);
   }
+  animateArrival(card.querySelector(isCover ? '[data-folder-cover]' : '[data-folder-photo-wrap]'));
   card.querySelectorAll('[data-folder-jump]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.folderJump.split(':')[1]) === state.index)));
 }
 
@@ -165,13 +223,15 @@ function toggleSaved(id) {
 function openPanel(view, render, wide = false) {
   clearTimeout(closeTimer);
   isClosing = false;
-  dialog.classList.remove('menu-closing');
+  dialog.classList.remove('panel-closing');
   dialog.classList.toggle('menu-dialog', view === 'menu');
   menuToggle.setAttribute('aria-expanded', String(view === 'menu'));
-  if (!dialog.open) returnFocus = document.activeElement;
+  const wasOpen = dialog.open;
+  if (!wasOpen) returnFocus = document.activeElement;
   currentView = view;
   dialog.classList.toggle('wide-dialog', wide);
   render();
+  if (wasOpen) animateArrival(content);
   document.body.classList.add('dialog-open');
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -189,14 +249,14 @@ function closePanel(afterClose) {
   if (isClosing) return;
   const finish = () => {
     dialog.close();
-    dialog.classList.remove('menu-closing');
+    dialog.classList.remove('panel-closing');
     isClosing = false;
     if (typeof afterClose === 'function') afterClose();
   };
-  if (currentView === 'menu' && !reducedMotion.matches) {
+  if (dialog.open && !reducedMotion.matches) {
     isClosing = true;
-    dialog.classList.add('menu-closing');
-    closeTimer = setTimeout(finish, 300);
+    dialog.classList.add('panel-closing');
+    closeTimer = setTimeout(finish, 320);
   } else finish();
 }
 
@@ -271,7 +331,7 @@ function renderProduct(id) {
 
 function renderCommission() {
   const selection = pieces.filter((piece) => bag.has(piece.id));
-  content.innerHTML = `<p class="dialog-eyebrow">CONFECCIÓN A MEDIDA</p><h2 id="dialog-title">Todo empieza<br/>con tu historia.</h2><p class="dialog-intro">Cuéntanos qué imaginas. Preparemos juntas una primera idea para conversar con Isamara en <a class="text-link" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn</a>.</p><form class="commission-form" id="commission-form"><label class="field" for="commission-name">Tu nombre (opcional)<input id="commission-name" name="name" autocomplete="given-name" maxlength="80" value="${escapeHTML(formDraft.name)}"/></label><label class="field" for="commission-type">¿Qué te gustaría crear?<select id="commission-type" name="type"><option value="Una prenda a medida">Una prenda a medida</option><option value="Una pieza del archivo">Una pieza del archivo</option><option value="Una propuesta nupcial">Una propuesta nupcial</option><option value="Una prenda para una ocasión especial">Una prenda para una ocasión especial</option></select></label><label class="field" for="commission-story">Cuéntanos un poquito (opcional)<textarea id="commission-story" name="story" maxlength="1800" placeholder="Una idea, una ocasión, una fecha… o simplemente lo que te gustaría sentir.">${escapeHTML(formDraft.story)}</textarea></label>${commissionPreset ? `<p class="form-hint">Consulta sobre: ${escapeHTML(commissionPreset)}</p>` : selection.length ? `<p class="form-hint">Tu selección: ${selection.map((piece) => piece.name).join(', ')}.</p>` : ''}<p class="form-hint">Santiago y todo Chile. Prepararemos un mensaje que puedes copiar y enviarnos por Instagram.</p><button class="button button-solid" type="submit">Preparar mi consulta</button></form><div class="brief-preview" hidden><h3>Tu mensaje para IARA</h3><textarea id="brief-message" readonly aria-label="Mensaje preparado para copiar"></textarea><p class="brief-help" aria-live="polite">Copia tu mensaje y pégalo en nuestra conversación de Instagram.</p><div class="form-actions"><button class="button button-outline" data-copy>Copiar mensaje</button><a class="button button-solid" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">Ir a Instagram</a></div></div>`;
+  content.innerHTML = `<p class="dialog-eyebrow">CONFECCIÓN A MEDIDA</p><h2 id="dialog-title">Todo empieza<br/>con tu historia.</h2><p class="dialog-intro">Cuéntanos qué imaginas. Conversemos con Isamara por WhatsApp o en <a class="text-link" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn</a>.</p><a class="button button-solid commission-contact" href="${whatsappURL}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp a IARA">${icon("whatsapp")} Conversar por WhatsApp</a><form class="commission-form" id="commission-form"><label class="field" for="commission-name">Tu nombre (opcional)<input id="commission-name" name="name" autocomplete="given-name" maxlength="80" value="${escapeHTML(formDraft.name)}"/></label><label class="field" for="commission-type">¿Qué te gustaría crear?<select id="commission-type" name="type"><option value="Una prenda a medida">Una prenda a medida</option><option value="Una pieza del archivo">Una pieza del archivo</option><option value="Una propuesta nupcial">Una propuesta nupcial</option><option value="Una prenda para una ocasión especial">Una prenda para una ocasión especial</option></select></label><label class="field" for="commission-story">Cuéntanos un poquito (opcional)<textarea id="commission-story" name="story" maxlength="1800" placeholder="Una idea, una ocasión, una fecha… o simplemente lo que te gustaría sentir.">${escapeHTML(formDraft.story)}</textarea></label>${commissionPreset ? `<p class="form-hint">Consulta sobre: ${escapeHTML(commissionPreset)}</p>` : selection.length ? `<p class="form-hint">Tu selección: ${selection.map((piece) => piece.name).join(', ')}.</p>` : ''}<p class="form-hint">Santiago y todo Chile. Prepara tu consulta para enviarla por WhatsApp o copiarla en Instagram.</p><button class="button button-solid" type="submit">Preparar mi consulta</button></form><div class="brief-preview" hidden><h3>Tu mensaje para IARA</h3><textarea id="brief-message" readonly aria-label="Mensaje preparado para copiar"></textarea><p class="brief-help" aria-live="polite">Abre tu consulta en WhatsApp o copia el mensaje para Instagram.</p><div class="form-actions"><a class="button button-solid" data-whatsapp-brief href="${whatsappURL}" target="_blank" rel="noopener noreferrer">Abrir consulta en WhatsApp</a><button class="button button-outline" data-copy>Copiar mensaje</button><a class="button button-solid" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">Ir a Instagram</a></div></div>`;
   if (formDraft.type) content.querySelector('#commission-type').value = formDraft.type;
   else if (commissionPreset.includes('Nupcial')) content.querySelector('#commission-type').value = 'Una propuesta nupcial';
   else if (commissionPreset || selection.length) content.querySelector('#commission-type').value = 'Una pieza del archivo';
@@ -289,8 +349,9 @@ function renderCommission() {
     preview.hidden = false;
     const messageField = content.querySelector('#brief-message');
     messageField.value = message;
+    content.querySelector("[data-whatsapp-brief]").href = `https://wa.me/56932918886?text=${encodeURIComponent(message)}`;
     messageField.focus();
-    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    preview.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'nearest' });
   });
 }
 
@@ -299,11 +360,11 @@ function renderStory() {
 }
 
 function renderBridal() {
-  content.innerHTML = `<p class="dialog-eyebrow">NUPCIAL & OCASIÓN</p><h2 id="dialog-title">Para lo que<br/>merece quedarse.</h2><p class="dialog-intro">Dos piezas creadas para acompañar momentos que merecen ser recordados. Una conversación entre tu historia, el oficio y aquello que quieres transmitir.</p><div class="bridal-grid"><figure><img src="${asset('vestido 2.jpg')}" alt="Propuesta nupcial blanca de IARA" width="634" height="951"/><figcaption>Silueta nupcial · Confección a medida</figcaption></figure><figure><img src="${asset('vestido nuevo 2.png')}" alt="Vestido rosado floral de IARA fotografiado en la ciudad" width="713" height="951"/><figcaption>Una ocasión propia · Diseño de autor</figcaption></figure></div><button class="button button-solid" data-bridal-consult>Conversar sobre mi propuesta</button>`;
+  content.innerHTML = `<p class="dialog-eyebrow">NUPCIAL & OCASIÓN</p><h2 id="dialog-title">Para lo que<br/>merece quedarse.</h2><p class="dialog-intro">Dos piezas creadas para acompañar momentos que merecen ser recordados. Una conversación entre tu historia, el oficio y aquello que quieres transmitir.</p><div class="bridal-grid"><figure><img src="${asset('vestido blanco 2.jpg')}" alt="Propuesta nupcial blanca de IARA" width="634" height="951"/><figcaption>Silueta nupcial · Confección a medida</figcaption></figure><figure><img src="${asset('vestido nuevo 2.png')}" alt="Vestido rosado floral de IARA fotografiado en la ciudad" width="713" height="951"/><figcaption>Una ocasión propia · Diseño de autor</figcaption></figure></div><button class="button button-solid" data-bridal-consult>Conversar sobre mi propuesta</button>`;
 }
 
 function renderMenu() {
-  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#creadora" data-close-link>Detrás de IARA</a><a href="#taller" data-close-link>Taller</a><button data-open="saved">Mis guardados (${saved.size})</button></nav><a class="text-link" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn ${icon('arrow')}</a><p class="story-signature">con amor, IARA</p>`;
+  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#taller" data-close-link>Taller</a><a href="#creadora" data-close-link>Detrás de IARA</a></nav><div class="menu-contact"><a class="button button-solid" href="${whatsappURL}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp a IARA">${icon("whatsapp")} Conversar por WhatsApp</a><a class="button button-outline" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer" aria-label="Ir al Instagram de IARA">${icon("instagram")} @iara.designn</a></div><button class="text-link menu-saved" data-open="saved">Mis guardados (${saved.size})</button><p class="story-signature">con amor, IARA</p>`;
 }
 
 function showView(view) {
@@ -328,6 +389,7 @@ document.addEventListener('click', async (event) => {
     if (button.dataset.lightboxNext) {
       state.index = state.index % state.images.length + 1;
       renderFolderLightbox(name);
+      animateArrival(content);
       focusDialogTitle();
     }
     renderFolderCard(name);
@@ -345,8 +407,7 @@ document.addEventListener('click', async (event) => {
     const index = Number(button.dataset.cardPhoto);
     if (!piece?.gallery[index]) return;
     const photo = card.querySelector('.image-button img');
-    photo.src = asset(piece.gallery[index]);
-    photo.alt = `${piece.alt} · Vista ${index + 1}`;
+    setPhoto(photo, asset(piece.gallery[index]), `${piece.alt} · Vista ${index + 1}`);
     card.querySelectorAll('[data-card-photo]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
     return;
   }
@@ -377,7 +438,7 @@ document.addEventListener('click', async (event) => {
     showView('commission');
   }
   if (button.dataset.gallery) {
-    content.querySelector('#product-main-image').src = asset(button.dataset.gallery);
+    setPhoto(content.querySelector('#product-main-image'), asset(button.dataset.gallery));
     content.querySelectorAll('[data-gallery]').forEach((thumb) => thumb.setAttribute('aria-pressed', String(thumb === button)));
   }
   if (button.hasAttribute('data-reset-search')) {
