@@ -1,46 +1,46 @@
 # IARA — Home editorial
 
-Home responsive desarrollada en HTML, CSS y JavaScript, sin dependencias de compilación.
+Sitio en HTML, CSS y JavaScript con servidor y build propios de Node.js. No utiliza Vite ni requiere instalar dependencias.
 
-## Uso local
+## Desarrollo
 
-Con Node.js 18 o posterior:
+- `npm run dev`: abre `http://localhost:4173`. La variable `PORT` permite otro puerto.
+- `npm run check`: comprueba la sintaxis de la aplicación y los scripts.
+- `npm run build`: valida la ruta, limpia `dist/` y regenera la salida estática.
 
-```sh
-npm run dev
-```
+Edita exclusivamente `index.html`, `src/` y `public/`. `dist/` está ignorado por Git y nunca debe editarse manualmente. Reinicia el servidor al cambiar `scripts/`; para cambios de contenido, estilos o imágenes basta recargar. La publicación privada de Sites utiliza `.openai/hosting.json`.
 
-Abre `http://localhost:4173`. `npm run check` verifica la sintaxis y `npm run build` genera `dist/`, listo para un alojamiento estático. No hace falta ejecutar `npm install`.
+## Única fuente de recursos
 
-## Identidad y fotografías
+Todos los originales viven en `public/images/`, servidos como `/images/`:
 
-Se respeta la paleta de `AGENTS.md`. La instrucción del encargo usa Libre Baskerville para el Hero y los titulares, en lugar de Cormorant Garamond. Las fuentes se cargan desde Google Fonts; todas las imágenes son locales.
+- `logo-iara.svg`: emblema original, con relleno Jet Black.
+- `portada.png`: única fotografía protagonista del Hero, conservando proporciones.
+- `obras/`: 13 fotografías originales.
+- `isamara/`: 3 láminas, `imagen1.jpeg` a `imagen3.jpeg`.
+- `sofia/`: 1 lámina, `imagen1.jpeg`.
 
-El SVG original `public/images/logo-iara.svg` contiene el emblema de ojo y sol. Se conserva su trazado y se cambia únicamente su relleno de negro a `#232624`. Se utiliza en Header y Footer acompañado de la palabra IARA.
+La auditoría comparó los 19 originales con `dist/images/`: eran idénticos. No había imágenes exclusivas de la salida ni una carpeta `images/` suelta. Se rescató la interacción de carpetas que existía solo en `dist/src/app.js` y se integró en la fuente. Los tres archivos de salida anteriores se conservaron en `.preview/pre-audit-dist/`, fuera del código publicado.
 
-Los originales no incluyen los nombres de las obras. La usuaria autorizó elegir la imagen más adaptada; las siguientes asociaciones son decisiones editoriales, no identificaciones verificadas:
+## Carpetas interactivas
 
-| Uso | Archivo de `public/images/obras/` |
+`scripts/folder-images.mjs` enumera archivos reales con nombres `imagen1`, `Imagen1`, `imagen 1` o `Imagen 1`, números del 1 al 15 y extensiones JPG, JPEG, PNG o WEBP, sin distinguir mayúsculas. Ordena numéricamente y admite saltos. Si hay variantes del mismo número, elige una de forma determinista.
+
+En desarrollo, `/images/folders.json` se calcula al solicitarlo. El build genera el mismo manifiesto en `dist/images/folders.json`. `discoverFolderImages()` lo consume una vez, sin sondear URL inexistentes ni provocar 404. Para añadir láminas, colócalas en la carpeta pública y recarga en desarrollo o vuelve a construir/publicar.
+
+Cada carpeta empieza en portada; cada toque avanza una lámina y al final regresa a portada. La barra inferior permite saltar directamente. “Ampliar” abre la lámina activa en el panel lateral. Portada y fotografía ocupan todo el escenario 4:5 mediante posición absoluta. Las imágenes usan `object-fit: contain`.
+
+## Vestidos separados
+
+| Pieza | Fotografías exclusivas |
 | --- | --- |
-| Hero y propuesta nupcial | `vestido 2.jpg` |
-| Camisa Entre Dos Formas | `vestido hombre 2.jpg` — detalle de confección |
-| Vestido Moulage I | `vestido mujer 5.jpg` |
-| Conjunto Vulnerabilidad | `vestido mujer 2.jpg` |
-| Pieza Noxviria | `vestido hombre.jpg` |
-| Miniatura a medida | `vestido mujer 3.jpg` |
-| Miniatura de archivo | `vestido mujer 2.jpg` |
-| Miniatura de ocasión | `vestido mujer 5.jpg` |
+| Vestido Nuevo | `vestido nuevo 2.png`, `vestido nuevo.png` |
+| Vestido | `vestido mujer 5.jpg`, `vestido 3.jpg` |
 
-Las galerías también usan `vestido 3.jpg`, `vestido mujer 4.jpg`, `vestido mujer.jpg`, `vestido nuevo 2.png` y `vestido nuevo.png`. Se conservan disponibles `vestido.jpg` y `vestido 6.jpg`.
+Cada tarjeta tiene su selector `01 / 02` y galería independiente. Los guardados del antiguo identificador `moulage` se conservan bajo `vestido`.
 
-Se inspeccionaron las nueve referencias locales: `pagina web.jpg`, `pagina web referencia 2.jpg` y las siete capturas `WhatsApp Image 2026-12-01…`. Guiaron la composición monumental, los filetes, la grilla y la carpeta editorial. Las capturas de Instagram no se publican como fotografías de producto.
+## Identidad e interacciones
 
-## Interacciones
+Paleta exclusiva: `#F6EFEF`, `#232624`, `#F7DCDF`, `#5B2326`. Fuentes: Libre Baskerville, Plus Jakarta Sans e IBM Plex Mono. Sin sombras ni esquinas redondeadas, excepto el clip decorativo autorizado. Las carpetas evocan el archivo físico mediante pestañas, hojas y filetes con los colores de marca.
 
-- Menú móvil, búsqueda por nombre/técnica/colección, galerías y navegación por colecciones.
-- Guardados y bolsa persistidos en el navegador con `localStorage`.
-- Preparación de consultas a medida con copia del mensaje y enlace al Instagram de IARA.
-- No se simulan pagos, disponibilidad ni envío de formularios: la confirmación del encargo se conversa con el atelier en Instagram.
-- Paneles nativos `dialog`, cierre con Escape, gestión de foco, enlace para saltar al contenido y respeto por movimiento reducido.
-
-Los nombres, precios y textos de las cuatro obras proceden del encargo. La selección fotográfica está centralizada en `src/app.js`; las tarjetas iniciales están en `index.html` para que el contenido principal esté disponible antes de ejecutar JavaScript.
+Header de 80 px al inicio y 64 px después de 36 px de desplazamiento, subrayados Merlot y menú móvil con transición. Búsqueda, guardados y bolsa funcionan en el navegador. Las consultas preparan un mensaje para copiar y enviar en Instagram; no se simulan pagos ni envíos de formularios.

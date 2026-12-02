@@ -11,11 +11,18 @@ const pieces = [
     description: 'Una prenda, distintas formas de habitarla. Una exploración de la transformación y la versatilidad, con mangas desmontables y posibilidades reversibles.'
   },
   {
-    id: 'moulage', name: 'Vestido Moulage I', price: null,
-    subtitle: 'Drapeado directo sobre maniquí', category: 'moulage',
-    image: 'vestido mujer 5.jpg', gallery: ['vestido mujer 5.jpg', 'vestido 3.jpg', 'vestido nuevo 2.png', 'vestido nuevo.png'],
-    alt: 'Vestido rosado de IARA con detalles florales',
-    description: 'Una búsqueda entre el tejido, la caída y el cuerpo. El moulage permite encontrar la silueta trabajando directamente sobre el maniquí.'
+    id: 'vestido-nuevo', name: 'Vestido Nuevo', price: null, priceLabel: 'Nueva pieza · A medida',
+    subtitle: 'Edición reciente · Silueta rosada', category: 'moulage',
+    image: 'vestido nuevo 2.png', gallery: ['vestido nuevo 2.png', 'vestido nuevo.png'],
+    alt: 'Vestido Nuevo de IARA: silueta rosada entallada, fotografiada en la ciudad',
+    description: 'Una nueva silueta rosada, con detalles florales y una caída que acompaña el cuerpo. Confección a medida para una historia propia.'
+  },
+  {
+    id: 'vestido', name: 'Vestido', price: null,
+    subtitle: 'Archivo de autor · Confección artesanal', category: 'moulage',
+    image: 'vestido mujer 5.jpg', gallery: ['vestido mujer 5.jpg', 'vestido 3.jpg'],
+    alt: 'Vestido rosado de IARA con falda amplia y paneles florales, fotografiado en estudio',
+    description: 'Una pieza del archivo de autor: volúmenes, flores y una falda de caída amplia. Una exploración de confección artesanal en tonos rosados.'
   },
   {
     id: 'vulnerabilidad', name: 'Conjunto Vulnerabilidad', price: null,
@@ -42,7 +49,7 @@ const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${
 function readList(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || '[]');
-    return new Set(Array.isArray(value) ? value.filter((id) => byId(id)) : []);
+    return new Set(Array.isArray(value) ? value.map((id) => id === 'moulage' ? 'vestido' : id).filter((id) => byId(id)) : []);
   } catch { return new Set(); }
 }
 
@@ -56,6 +63,67 @@ let returnFocus = null;
 let toastTimer;
 let commissionPreset = '';
 let formDraft = { name: '', type: '', story: '' };
+const header = document.querySelector('.site-header');
+const menuToggle = document.querySelector('.mobile-menu');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let closeTimer;
+let isClosing = false;
+
+function updateHeader() { header.classList.toggle('is-scrolled', window.scrollY > 36); }
+window.addEventListener('scroll', updateHeader, { passive: true });
+window.addEventListener('pageshow', updateHeader);
+updateHeader();
+
+const folderState = {
+  isamara: { title: 'Isamara Ignacia Rivera Huerta', images: [], index: 0 },
+  sofia: { title: 'Sofía · Compañera fiel de IARA', images: [], index: 0 }
+};
+const pad = number => String(number).padStart(2, '0');
+
+async function discoverFolderImages() {
+  try {
+    const response = await fetch('/images/folders.json');
+    if (!response.ok) throw new Error('No se pudo cargar el archivo de láminas.');
+    const manifest = await response.json();
+    for (const [name, state] of Object.entries(folderState)) {
+      state.images = Array.isArray(manifest[name]) ? manifest[name].filter(url => typeof url === 'string' && url.startsWith(`/images/${name}/`)) : [];
+      const card = document.querySelector(`[data-folder="${name}"]`);
+      const controls = card.querySelector('[data-folder-dots]');
+      controls.innerHTML = Array.from({ length: state.images.length + 1 }, (_, index) => `${index ? '<span aria-hidden="true">/</span>' : ''}<button type="button" data-folder-jump="${name}:${index}" aria-pressed="${index === 0}">${index ? pad(index) : 'Portada'}</button>`).join('');
+      card.querySelector('[data-folder-tap]').disabled = state.images.length === 0;
+      renderFolderCard(name);
+    }
+  } catch {
+    document.querySelectorAll('[data-folder-status]').forEach(status => { status.textContent = 'LÁMINAS NO DISPONIBLES'; });
+  }
+}
+
+function renderFolderCard(name) {
+  const state = folderState[name];
+  const card = document.querySelector(`[data-folder="${name}"]`);
+  const isCover = state.index === 0;
+  card.querySelector('[data-folder-cover]').hidden = !isCover;
+  card.querySelector('[data-folder-photo-wrap]').hidden = isCover;
+  card.querySelector('[data-folder-expand]').hidden = isCover;
+  card.querySelector('[data-folder-status]').textContent = isCover
+    ? `PORTADA · ${state.images.length} ${state.images.length === 1 ? 'LÁMINA' : 'LÁMINAS'}`
+    : `LÁMINA ${pad(state.index)} / ${pad(state.images.length)}`;
+  const next = (state.index + 1) % (state.images.length + 1);
+  card.querySelector('[data-folder-tap]').setAttribute('aria-label', `${state.title}: ${next ? `ver lámina ${next} de ${state.images.length}` : 'volver a portada'}`);
+  if (!isCover) {
+    const image = card.querySelector('[data-folder-img]');
+    image.src = state.images[state.index - 1];
+    image.alt = `${state.title} · Lámina ${state.index} de ${state.images.length}`;
+  }
+  card.querySelectorAll('[data-folder-jump]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.folderJump.split(':')[1]) === state.index)));
+}
+
+function renderFolderLightbox(name) {
+  const state = folderState[name];
+  content.innerHTML = `<p class="dialog-eyebrow">EXPEDIENTE · LÁMINA ${pad(state.index)} / ${pad(state.images.length)}</p><h2 id="dialog-title">${state.title}</h2><img class="folder-lightbox-img" src="${escapeHTML(state.images[state.index - 1])}" alt="${state.title} · Lámina ${state.index}"/><div class="form-actions">${state.images.length > 1 ? `<button class="button button-outline" data-lightbox-next="${name}">Siguiente lámina</button>` : ''}<button class="button button-solid" data-close>Volver al sitio</button></div>`;
+}
+
+discoverFolderImages();
 
 function persist() {
   try {
@@ -95,6 +163,11 @@ function toggleSaved(id) {
 }
 
 function openPanel(view, render, wide = false) {
+  clearTimeout(closeTimer);
+  isClosing = false;
+  dialog.classList.remove('menu-closing');
+  dialog.classList.toggle('menu-dialog', view === 'menu');
+  menuToggle.setAttribute('aria-expanded', String(view === 'menu'));
   if (!dialog.open) returnFocus = document.activeElement;
   currentView = view;
   dialog.classList.toggle('wide-dialog', wide);
@@ -112,7 +185,22 @@ function openPanel(view, render, wide = false) {
   });
 }
 
-function closePanel() { dialog.close(); }
+function closePanel(afterClose) {
+  if (isClosing) return;
+  const finish = () => {
+    dialog.close();
+    dialog.classList.remove('menu-closing');
+    isClosing = false;
+    if (typeof afterClose === 'function') afterClose();
+  };
+  if (currentView === 'menu' && !reducedMotion.matches) {
+    isClosing = true;
+    dialog.classList.add('menu-closing');
+    closeTimer = setTimeout(finish, 300);
+  } else finish();
+}
+
+dialog.addEventListener('cancel', (event) => { event.preventDefault(); closePanel(); });
 
 function focusDialogTitle() {
   const heading = content.querySelector('#dialog-title');
@@ -120,6 +208,8 @@ function focusDialogTitle() {
 }
 
 dialog.addEventListener('close', () => {
+  clearTimeout(closeTimer);
+  menuToggle.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('dialog-open');
   currentView = '';
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
@@ -133,7 +223,7 @@ dialog.addEventListener('click', (event) => {
 
 function miniCard(piece, mode = 'browse') {
   const remove = mode === 'saved' ? `<button class="icon-button" data-save="${piece.id}" aria-pressed="true" aria-label="Quitar de guardados ${piece.name}">${icon('heart')}</button>` : mode === 'bag' ? `<button class="icon-button" data-remove="${piece.id}" aria-label="Quitar ${piece.name} de la bolsa">${icon('close')}</button>` : `<button class="icon-button" data-save="${piece.id}" aria-pressed="${saved.has(piece.id)}" aria-label="Guardar ${piece.name}">${icon('heart')}</button>`;
-  return `<article class="mini-card"><img src="${asset(piece.image)}" alt="${piece.alt}" width="78" height="104"/><div><h3><button data-product="${piece.id}">${piece.name}</button></h3><p>${piece.subtitle}</p><span class="mini-price ${piece.price === null ? 'made-to-measure' : ''}">${currency(piece.price)}</span><br/><button class="text-link" data-product="${piece.id}">Ver pieza ${icon('arrow')}</button></div>${remove}</article>`;
+  return `<article class="mini-card"><img src="${asset(piece.image)}" alt="${piece.alt}" width="78" height="104"/><div><h3><button data-product="${piece.id}">${piece.name}</button></h3><p>${piece.subtitle}</p><span class="mini-price ${piece.price === null ? 'made-to-measure' : ''}">${piece.priceLabel || currency(piece.price)}</span><br/><button class="text-link" data-product="${piece.id}">Ver pieza ${icon('arrow')}</button></div>${remove}</article>`;
 }
 
 function emptyState(title, description, symbol = 'heart') {
@@ -176,7 +266,7 @@ function renderSearch() {
 function renderProduct(id) {
   const piece = byId(id);
   if (!piece) return;
-  content.innerHTML = `<div class="dialog-product"><div class="product-gallery"><img id="product-main-image" src="${asset(piece.image)}" alt="${piece.alt}" width="634" height="951"/><div class="product-gallery-thumbs" aria-label="Fotografías de la pieza">${piece.gallery.map((file, index) => `<button data-gallery="${escapeHTML(file)}" aria-label="Ver fotografía ${index + 1}" aria-pressed="${index === 0}"><img src="${asset(file)}" alt="Vista ${index + 1}" width="58" height="75"/></button>`).join('')}</div></div><div><p class="dialog-eyebrow">ARCHIVO DE AUTOR</p><h2 id="dialog-title">${piece.name}</h2><p class="product-price ${piece.price === null ? 'made-to-measure' : ''}">${currency(piece.price)}</p><p class="product-description">${piece.description}</p><p class="product-spec">${piece.subtitle}<br/>Diseño de autor · Santiago, Chile</p><div class="product-actions"><button class="button button-solid" data-add="${id}">${bag.has(id) ? 'Ver mi bolsa' : 'Agregar a mi bolsa'}</button><button class="button button-outline" data-consult="${id}">Consultar esta pieza</button><button class="text-link save-text" data-save="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'Quitar de guardados' : 'Guardar esta pieza'}</button></div><p class="product-small">Cada encargo comienza con una conversación. Escríbenos para conocer disponibilidad, medidas y tiempos de confección.</p></div></div>`;
+  content.innerHTML = `<div class="dialog-product"><div class="product-gallery"><img id="product-main-image" src="${asset(piece.image)}" alt="${piece.alt}" width="634" height="951"/><div class="product-gallery-thumbs" aria-label="Fotografías de la pieza">${piece.gallery.map((file, index) => `<button data-gallery="${escapeHTML(file)}" aria-label="Ver fotografía ${index + 1}" aria-pressed="${index === 0}"><img src="${asset(file)}" alt="Vista ${index + 1}" width="58" height="75"/></button>`).join('')}</div></div><div><p class="dialog-eyebrow">ARCHIVO DE AUTOR</p><h2 id="dialog-title">${piece.name}</h2><p class="product-price ${piece.price === null ? 'made-to-measure' : ''}">${piece.priceLabel || currency(piece.price)}</p><p class="product-description">${piece.description}</p><p class="product-spec">${piece.subtitle}<br/>Diseño de autor · Santiago, Chile</p><div class="product-actions"><button class="button button-solid" data-add="${id}">${bag.has(id) ? 'Ver mi bolsa' : 'Agregar a mi bolsa'}</button><button class="button button-outline" data-consult="${id}">Consultar esta pieza</button><button class="text-link save-text" data-save="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'Quitar de guardados' : 'Guardar esta pieza'}</button></div><p class="product-small">Cada encargo comienza con una conversación. Escríbenos para conocer disponibilidad, medidas y tiempos de confección.</p></div></div>`;
 }
 
 function renderCommission() {
@@ -205,7 +295,7 @@ function renderCommission() {
 }
 
 function renderStory() {
-  content.innerHTML = `<p class="dialog-eyebrow">NOTAS DE TALLER · 16/09/2026</p><h2 id="dialog-title">Una persona.<br/>Muchas formas de sentir.</h2><p class="story-copy">Detrás de IARA está <strong>Isamara Ignacia Rivera Huerta</strong>, diseñadora y fundadora de esta marca chilena de diseño de autor y confección a medida.</p><blockquote class="story-quote">“Soy sensible, nostálgica y un poquito caótica; quizás por eso mis ideas también tienen tanto de mí.”</blockquote><p class="story-copy">IARA nace de una forma personal de mirar el vestuario: como un espacio donde una emoción puede encontrar textura, estructura y movimiento.</p><img class="story-image" src="${asset('vestido 3.jpg')}" alt="Una creación rosada de IARA, fotografiada en el suelo del estudio" width="634" height="951"/><blockquote class="story-quote">“Hay sentimientos que no aprendí a explicar, así que aprendí a vestirlos.”</blockquote><p class="story-signature">con amor, IARA</p><button class="button button-solid" data-open="commission">Contémosle tu historia a una prenda</button>`;
+  content.innerHTML = `<p class="dialog-eyebrow">LA CREADORA &amp; SU COMPAÑÍA</p><h2 id="dialog-title">Isamara &amp; Sofía.<br/>Detrás de IARA.</h2><p class="story-copy">Detrás de IARA está <strong>Isamara Ignacia Rivera Huerta</strong>, diseñadora y fundadora de esta marca chilena de diseño de autor y confección a medida, siempre acompañada por <strong>Sofía</strong> en cada jornada de taller.</p><blockquote class="story-quote">“Soy sensible, nostálgica y un poquito caótica; quizás por eso mis ideas también tienen tanto de mí.”</blockquote><p class="story-copy">IARA nace de una forma personal de mirar el vestuario: como un espacio donde una emoción puede encontrar textura, estructura y movimiento.</p><blockquote class="story-quote">“Hay sentimientos que no aprendí a explicar, así que aprendí a vestirlos.”</blockquote><p class="story-signature">con amor, IARA</p><button class="button button-solid" data-open="commission">Contémosle tu historia a una prenda</button>`;
 }
 
 function renderBridal() {
@@ -213,7 +303,7 @@ function renderBridal() {
 }
 
 function renderMenu() {
-  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#manifiesto" data-close-link>Manifiesto</a><a href="#taller" data-close-link>Taller</a><button data-open="saved">Mis guardados (${saved.size})</button></nav><a class="text-link" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn ${icon('arrow')}</a><p class="story-signature">con amor, IARA</p>`;
+  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#creadora" data-close-link>Detrás de IARA</a><a href="#taller" data-close-link>Taller</a><button data-open="saved">Mis guardados (${saved.size})</button></nav><a class="text-link" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn ${icon('arrow')}</a><p class="story-signature">con amor, IARA</p>`;
 }
 
 function showView(view) {
@@ -224,7 +314,42 @@ function showView(view) {
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button, a');
   if (!button) return;
-  if (button.hasAttribute('data-close') || button.hasAttribute('data-close-link')) closePanel();
+  if (button.dataset.folderTap || button.dataset.folderJump || button.dataset.folderExpand || button.dataset.lightboxNext) {
+    const [name, target] = (button.dataset.folderTap || button.dataset.folderJump || button.dataset.folderExpand || button.dataset.lightboxNext).split(':');
+    const state = folderState[name];
+    if (!state?.images.length) return;
+    if (button.dataset.folderTap) state.index = (state.index + 1) % (state.images.length + 1);
+    if (button.dataset.folderJump) {
+      const index = Number(target);
+      if (!Number.isInteger(index) || index < 0 || index > state.images.length) return;
+      state.index = index;
+    }
+    if (button.dataset.folderExpand && state.index) openPanel(`folder:${name}`, () => renderFolderLightbox(name));
+    if (button.dataset.lightboxNext) {
+      state.index = state.index % state.images.length + 1;
+      renderFolderLightbox(name);
+      focusDialogTitle();
+    }
+    renderFolderCard(name);
+    return;
+  }
+  if (button.hasAttribute('data-close-link')) {
+    event.preventDefault();
+    closePanel(() => { window.location.hash = button.getAttribute('href'); });
+    return;
+  }
+  if (button.hasAttribute('data-close')) { closePanel(); return; }
+  if (button.dataset.cardPhoto !== undefined) {
+    const card = button.closest('.work-card');
+    const piece = byId(card.dataset.piece);
+    const index = Number(button.dataset.cardPhoto);
+    if (!piece?.gallery[index]) return;
+    const photo = card.querySelector('.image-button img');
+    photo.src = asset(piece.gallery[index]);
+    photo.alt = `${piece.alt} · Vista ${index + 1}`;
+    card.querySelectorAll('[data-card-photo]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    return;
+  }
   if (button.dataset.open) {
     if (button.dataset.open === 'commission') commissionPreset = '';
     showView(button.dataset.open);
