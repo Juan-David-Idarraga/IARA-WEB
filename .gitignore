@@ -1,0 +1,7 @@
+dist/
+.preview/
+outputs/
+references/
+node_modules/
+.DS_Store
+*.log
