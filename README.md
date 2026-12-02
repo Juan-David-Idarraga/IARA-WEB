@@ -35,12 +35,15 @@ Cada carpeta empieza en portada; cada toque avanza una lámina y al final regres
 | Pieza | Fotografías exclusivas |
 | --- | --- |
 | Vestido Nuevo | `vestido nuevo 2.png`, `vestido nuevo.png` |
-| Vestido | `vestido mujer 5.jpg`, `vestido 3.jpg` |
+| Vestido Rococó | `vestido mujer 5.jpg`, `vestido 3.jpg` |
+| Vestido Nupcial | `vestido blanco.jpg`, `vestido blanco 2.jpg`, `vestido blanco 3.jpg` |
 
-Cada tarjeta tiene su selector `01 / 02` y galería independiente. Los guardados del antiguo identificador `moulage` se conservan bajo `vestido`.
+Cada vestido tiene su selector numerado y galería independiente. El catálogo contiene cinco obras a medida: Vestido Nuevo, Vestido Rococó, Conjunto Vulnerabilidad, Conjunto Noxviria y Vestido Nupcial. Noxviria reúne las dos vistas `vestido hombre.jpg` y `vestido hombre 2.jpg`; la tarjeta duplicada de camisa fue retirada. Los guardados y la bolsa descartan identificadores que ya no existen.
 
 ## Identidad e interacciones
 
 Paleta exclusiva: `#F6EFEF`, `#232624`, `#F7DCDF`, `#5B2326`. Fuentes: Libre Baskerville, Plus Jakarta Sans e IBM Plex Mono. Sin sombras ni esquinas redondeadas, excepto el clip decorativo autorizado. Las carpetas evocan el archivo físico mediante pestañas, hojas y filetes con los colores de marca.
 
-Header de 80 px al inicio y 64 px después de 36 px de desplazamiento, subrayados Merlot y menú móvil con transición. Búsqueda, guardados y bolsa funcionan en el navegador. Las consultas preparan un mensaje para copiar y enviar en Instagram; no se simulan pagos ni envíos de formularios.
+Header de 80 px al inicio y 64 px después de 36 px de desplazamiento, subrayados Merlot y menú móvil con transición. Búsqueda, guardados y bolsa funcionan en el navegador. Las consultas preparan un mensaje para abrir en WhatsApp o copiar en Instagram. Nada se envía automáticamente.
+
+Grilla de cinco columnas por encima de 1100 px, tres entre 801 y 1100 px y dos hasta 800 px. Los ajustes del Hero están limitados a móvil; el espacio interior de la fotografía deja el título completo sobre el tocado. El archivo lleva trama fina, Taller fondo Heavenly Pink y los expedientes fondo Jet Black. Scroll reveal y paneles respetan movimiento reducido.

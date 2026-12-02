@@ -4,25 +4,18 @@ const asset = (filename) => `/images/obras/${encodeURIComponent(filename)}`;
 // Las correspondencias son editoriales, no una identificación documental de las prendas.
 const pieces = [
   {
-    id: 'entre-dos-formas', name: 'Camisa Entre Dos Formas', price: 135000,
-    subtitle: 'Reversible · Mangas desmontables', category: 'transformables',
-    image: 'vestido hombre 2.jpg', gallery: ['vestido hombre 2.jpg', 'vestido hombre.jpg'],
-    alt: 'Detalle de confección de IARA en tonos oscuros y burdeos',
-    description: 'Una prenda, distintas formas de habitarla. Una exploración de la transformación y la versatilidad, con mangas desmontables y posibilidades reversibles.'
-  },
-  {
     id: 'vestido-nuevo', name: 'Vestido Nuevo', price: null, priceLabel: 'Nueva pieza · A medida',
-    subtitle: 'Edición reciente · Silueta rosada', category: 'moulage',
+    subtitle: 'Edición reciente · Silueta rosada', category: 'archivo',
     image: 'vestido nuevo 2.png', gallery: ['vestido nuevo 2.png', 'vestido nuevo.png'],
     alt: 'Vestido Nuevo de IARA: silueta rosada entallada, fotografiada en la ciudad',
     description: 'Una nueva silueta rosada, con detalles florales y una caída que acompaña el cuerpo. Confección a medida para una historia propia.'
   },
   {
-    id: 'vestido', name: 'Vestido', price: null,
-    subtitle: 'Archivo de autor · Confección artesanal', category: 'moulage',
+    id: 'vestido', name: 'Vestido Rococó', price: null,
+    subtitle: 'Archivo de autor · Confección artesanal', category: 'archivo',
     image: 'vestido mujer 5.jpg', gallery: ['vestido mujer 5.jpg', 'vestido 3.jpg'],
-    alt: 'Vestido rosado de IARA con falda amplia y paneles florales, fotografiado en estudio',
-    description: 'Una pieza del archivo de autor: volúmenes, flores y una falda de caída amplia. Una exploración de confección artesanal en tonos rosados.'
+    alt: 'Vestido Rococó de IARA con falda rosada amplia y paneles florales, fotografiado en estudio',
+    description: 'Este vestido fue creado cuando estaba en segundo año, cuando todavía estaba descubriendo muchas cosas sobre el diseño y también sobre mí.\n\nHoy lo miro distinto. Veo errores, aprendizajes y decisiones que probablemente ahora haría de otra manera, pero también veo una parte de la diseñadora que fui y que necesitaba existir para llegar hasta aquí. Por eso, antes de desarmarlo, quería despedirme de él como merece y guardar un último recuerdo de su primera forma.\n\nNo desaparece su historia. Solo está listo para convertirse en algo nuevo. Gracias por acompañar una versión de mí.\n\nAhora comienza otra.'
   },
   {
     id: 'vulnerabilidad', name: 'Conjunto Vulnerabilidad', price: null,
@@ -32,18 +25,83 @@ const pieces = [
     description: 'La delicadeza y la fuerza pueden habitar una misma pieza. Transparencias y estructura se encuentran en una silueta que deja ver su propia construcción.'
   },
   {
-    id: 'noxviria', name: 'Pieza Noxviria', price: 160000,
+    id: 'noxviria', name: 'Conjunto Noxviria', price: null,
     subtitle: 'Universo narrativo · Sastrería', category: 'noxviria',
     image: 'vestido hombre.jpg', gallery: ['vestido hombre.jpg', 'vestido hombre 2.jpg'],
-    alt: 'Sastrería de autor de IARA en negro y burdeos',
+    alt: 'Conjunto Noxviria de IARA: sastrería de autor en negro y burdeos',
     description: 'Un universo imaginado que toma forma en el vestuario. Noxviria reúne narrativa, identidad visual y sastrería en una exploración de diseño de autor.'
   },
   {
-    id: 'vestido-blanco', name: 'Vestido Blanco', price: null,
-    subtitle: 'Silueta luminosa · Confección artesanal', category: 'moulage',
+    id: 'vestido-blanco', name: 'Vestido Nupcial', price: null,
+    subtitle: 'Silueta luminosa · Confección artesanal', category: 'nupcial',
     image: 'vestido blanco.jpg', gallery: ['vestido blanco.jpg', 'vestido blanco 2.jpg', 'vestido blanco 3.jpg'],
-    alt: 'Vestido Blanco de IARA con corsé y tocado escultórico de hojas',
-    description: 'Una silueta luminosa donde la estructura del corsé se encuentra con la delicadeza de la tela. Confección artesanal a medida, desde una conversación contigo.'
+    alt: 'Vestido Nupcial de IARA con corsé y tocado escultórico de hojas',
+    description: 'Hay prendas que acompañan el comienzo de una nueva historia. Este vestido de novia de dos piezas nace desde la unión entre estructura y delicadeza. Un corset trabajado con perlas y una falda de caída suave construyen una propuesta que reinterpreta lo nupcial desde la sensibilidad de IARA. No se trata solo de vestir un día especial, sino de crear una pieza que acompañe todo lo que significa elegir, cambiar y comenzar algo nuevo.'
+  }
+];
+
+const processJournals = {
+  'vestido-nuevo': {
+    eyebrow: 'BITÁCORA DE ATELIER // PROCESO DE CREACIÓN',
+    title: 'Vestido Nuevo: transformar una historia',
+    lead: '“No desaparece su historia. Solo está listo para convertirse en algo nuevo. Así nació esta pieza, paso a paso en el taller.”',
+    stages: [
+      {
+        index: 'Etapa 01',
+        title: 'La desmontación',
+        image: '/images/Proceso%20Vestido/1.Desmontacion.png',
+        alt: 'Etapa 01: La desmontación del vestido anterior en el taller de IARA',
+        copy: '“Despedir su primera forma con gratitud. Desarmar cada costura de aquella creación de segundo año para rescatar su esencia y abrir espacio a una nueva mirada.”'
+      },
+      {
+        index: 'Etapa 02',
+        title: 'Prototipo de corset',
+        image: '/images/Proceso%20Vestido/2.Prototipo%20Corset.jpg',
+        alt: 'Etapa 02: Prototipo de corset probado para definir estructura y ajuste',
+        copy: '“Construir estructura desde la sensibilidad. Probar líneas, ajuste y soporte sobre el cuerpo para darle una arquitectura firme y delicada a la vez.”'
+      },
+      {
+        index: 'Etapa 03',
+        title: 'Prototipo de conjunto completo',
+        image: '/images/Proceso%20Vestido/3.Prototipo%20Conjunto%20Completo.png',
+        alt: 'Etapa 03: Prototipo del conjunto completo de Vestido Nuevo en el atelier',
+        copy: '“El encuentro de todas las piezas. Un nuevo volumen que conserva la memoria de lo que fue, listo para acompañar una historia propia.”'
+      }
+    ]
+  }
+};
+
+const careRules = [
+  {
+    index: '01',
+    icon: 'care-handwash',
+    title: 'Lavado a mano en frío',
+    tip: 'Agua fría y detergente neutro suave, sin frotar ni estrujar costuras.'
+  },
+  {
+    index: '02',
+    icon: 'care-no-bleach',
+    title: 'No utilizar cloro',
+    tip: 'Evita blanqueadores o químicos abrasivos para proteger el tono y la fibra.'
+  },
+  {
+    index: '03',
+    icon: 'care-no-dryer',
+    title: 'No utilizar secadora',
+    tip: 'El calor mecánico puede encoger o alterar la caída y estructura artesanal.'
+  },
+  {
+    index: '04',
+    icon: 'care-dry-flat',
+    title: 'Secar en plano a la sombra',
+    tip: 'Extiende la prenda sobre una superficie limpia y aireada, sin sol directo.'
+  },
+  {
+    index: '05',
+    icon: 'care-iron-low',
+    title: 'Planchar a baja temperatura por revés',
+    tip: 'Plancha siempre por el interior a temperatura mínima o vapor suave a distancia.',
+    wide: true
   }
 ];
 
@@ -56,7 +114,7 @@ const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${
 function readList(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || '[]');
-    return new Set(Array.isArray(value) ? value.map((id) => id === 'moulage' ? 'vestido' : id).filter((id) => byId(id)) : []);
+    return new Set(Array.isArray(value) ? value.filter((id) => byId(id)) : []);
   } catch { return new Set(); }
 }
 
@@ -68,6 +126,7 @@ const toast = document.querySelector('.toast');
 let currentView = '';
 let returnFocus = null;
 let toastTimer;
+let careHighlightTimer;
 let commissionPreset = '';
 let formDraft = { name: '', type: '', story: '' };
 const header = document.querySelector('.site-header');
@@ -81,7 +140,7 @@ let isClosing = false;
 let revealObserver;
 function setupScrollReveal() {
   revealObserver?.disconnect();
-  const blocks = document.querySelectorAll('main > section:not(.hero), .work-card, .collection-list button, .atelier-folder, .story-folder-card');
+  const blocks = document.querySelectorAll('main > section:not(.hero), .work-card, .collection-list button, .atelier-folder, .story-folder-card, .care-item');
   if (reducedMotion.matches || !('IntersectionObserver' in window)) {
     blocks.forEach(block => block.classList.remove('reveal-ready', 'is-revealed'));
     return;
@@ -94,7 +153,7 @@ function setupScrollReveal() {
     });
   }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
   blocks.forEach(block => {
-    const siblings = [...block.parentElement.children].filter(sibling => sibling.matches('.work-card, .collection-list button, .story-folder-card'));
+    const siblings = [...block.parentElement.children].filter(sibling => sibling.matches('.work-card, .collection-list button, .story-folder-card, .care-item'));
     block.style.setProperty('--reveal-delay', `${Math.max(0, siblings.indexOf(block)) % 3 * 75}ms`);
     block.classList.add('reveal-ready');
     revealObserver.observe(block);
@@ -113,6 +172,68 @@ document.addEventListener('focusin', event => {
   }
 });
 setupScrollReveal();
+
+function revealCareSectionImmediately() {
+  const careSection = document.querySelector('#cuidado');
+  if (!careSection) return null;
+  const targets = [careSection, ...careSection.querySelectorAll('.care-item')];
+  targets.forEach((element) => {
+    element.classList.add('is-revealed');
+    revealObserver?.unobserve(element);
+  });
+  return careSection;
+}
+
+function pulseCareFrame() {
+  const careFrame = document.querySelector('#cuidado .care-frame');
+  if (!careFrame) return;
+  clearTimeout(careHighlightTimer);
+  careFrame.classList.remove('is-nfc-highlight');
+  void careFrame.offsetWidth;
+  careFrame.classList.add('is-nfc-highlight');
+  careHighlightTimer = setTimeout(() => {
+    careFrame.classList.remove('is-nfc-highlight');
+  }, 2000);
+}
+
+function isCareDirectRoute() {
+  const hash = window.location.hash.trim().toLowerCase();
+  const params = new URLSearchParams(window.location.search);
+  const vista = (params.get('vista') || '').trim().toLowerCase();
+  return (
+    hash === '#cuidado' ||
+    hash === '#lavado' ||
+    params.has('cuidado') ||
+    vista === 'cuidado' ||
+    vista === 'lavado'
+  );
+}
+
+function focusCareSection(behavior = reducedMotion.matches ? 'instant' : 'smooth') {
+  const careSection = revealCareSectionImmediately();
+  if (!careSection) return;
+  requestAnimationFrame(() => {
+    careSection.scrollIntoView({ behavior, block: 'start' });
+    updateHeader();
+    pulseCareFrame();
+  });
+}
+
+function handleDirectRoutes() {
+  if (!isCareDirectRoute()) return;
+  if (dialog.open) closePanel(() => focusCareSection());
+  else focusCareSection();
+}
+
+window.addEventListener('hashchange', handleDirectRoutes);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', handleDirectRoutes, { once: true });
+} else {
+  handleDirectRoutes();
+}
+window.addEventListener('load', () => {
+  if (isCareDirectRoute()) focusCareSection('instant');
+}, { once: true });
 
 function animateArrival(element) {
   if (!element || reducedMotion.matches || !element.animate) return;
@@ -291,9 +412,10 @@ function emptyState(title, description, symbol = 'heart') {
 }
 
 function renderArchive(category = '') {
-  const titles = { moulage: 'Moulage & Drapeado', transformables: 'Piezas Transformables', noxviria: 'Universo Noxviria' };
+  const titles = { archivo: 'Archivo de autor', nupcial: 'Propuesta Nupcial', transformables: 'Piezas Transformables', noxviria: 'Universo Noxviria' };
   const selected = category ? pieces.filter((piece) => piece.category === category) : pieces;
-  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · IARA</p><h2 id="dialog-title">${titles[category] || 'El archivo de autor'}</h2><p class="dialog-intro">Prendas que guardan una idea, una emoción, una manera de habitar el cuerpo.</p>${selected.map((piece) => miniCard(piece)).join('')}${category ? '<button class="text-link" data-open="archive" style="margin-top:24px">Ver todas las obras</button>' : ''}`;
+  const selection = selected.length ? selected.map((piece) => miniCard(piece)).join('') : '<div class="empty-state"><p>No hay piezas de esta exploración en el archivo actual. Podemos conversar sobre una prenda a medida.</p><button class="button button-solid" data-open="commission">Conversar con el atelier</button></div>';
+  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · IARA</p><h2 id="dialog-title">${titles[category] || 'El archivo de autor'}</h2><p class="dialog-intro">Prendas que guardan una idea, una emoción, una manera de habitar el cuerpo.</p>${selection}${category ? '<button class="text-link" data-open="archive" style="margin-top:24px">Ver todas las obras</button>' : ''}`;
 }
 
 function renderSaved() {
@@ -316,7 +438,7 @@ function renderSearch() {
     const query = normalize(input.value.trim());
     const results = pieces.filter((piece) => normalize(`${piece.name} ${piece.subtitle} ${piece.category}`).includes(query));
     content.querySelector('.result-count').textContent = `${results.length} ${results.length === 1 ? 'pieza encontrada' : 'piezas encontradas'}`;
-    resultList.innerHTML = results.length ? results.map((piece) => miniCard(piece)).join('') : '<div class="empty-state"><h3>Aún no encontramos esa pieza.</h3><p>Prueba con “Moulage”, “Noxviria”, “camisa” o “transparencia”.</p><button class="text-link" data-reset-search>Ver todas las piezas</button></div>';
+    resultList.innerHTML = results.length ? results.map((piece) => miniCard(piece)).join('') : '<div class="empty-state"><h3>Aún no encontramos esa pieza.</h3><p>Prueba con “Rococó”, “Noxviria”, “nupcial” o “transparencia”.</p><button class="text-link" data-reset-search>Ver todas las piezas</button></div>';
     updateControls();
   };
   input.addEventListener('input', update);
@@ -326,7 +448,69 @@ function renderSearch() {
 function renderProduct(id) {
   const piece = byId(id);
   if (!piece) return;
-  content.innerHTML = `<div class="dialog-product"><div class="product-gallery"><img id="product-main-image" src="${asset(piece.image)}" alt="${piece.alt}" width="634" height="951"/><div class="product-gallery-thumbs" aria-label="Fotografías de la pieza">${piece.gallery.map((file, index) => `<button data-gallery="${escapeHTML(file)}" aria-label="Ver fotografía ${index + 1}" aria-pressed="${index === 0}"><img src="${asset(file)}" alt="Vista ${index + 1}" width="58" height="75"/></button>`).join('')}</div></div><div><p class="dialog-eyebrow">ARCHIVO DE AUTOR</p><h2 id="dialog-title">${piece.name}</h2><p class="product-price ${piece.price === null ? 'made-to-measure' : ''}">${piece.priceLabel || currency(piece.price)}</p><p class="product-description">${piece.description}</p><p class="product-spec">${piece.subtitle}<br/>Diseño de autor · Santiago, Chile</p><div class="product-actions"><button class="button button-solid" data-add="${id}">${bag.has(id) ? 'Ver mi bolsa' : 'Agregar a mi bolsa'}</button><button class="button button-outline" data-consult="${id}">Consultar esta pieza</button><button class="text-link save-text" data-save="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'Quitar de guardados' : 'Guardar esta pieza'}</button></div><p class="product-small">Cada encargo comienza con una conversación. Escríbenos para conocer disponibilidad, medidas y tiempos de confección.</p></div></div>`;
+  const processButton = processJournals[id]
+    ? `<button class="button button-merlot" data-process="${id}">Ver proceso de creación →</button>`
+    : '';
+  content.innerHTML = `<div class="dialog-product"><div class="product-gallery"><img id="product-main-image" src="${asset(piece.image)}" alt="${piece.alt}" width="634" height="951"/><div class="product-gallery-thumbs" aria-label="Fotografías de la pieza">${piece.gallery.map((file, index) => `<button data-gallery="${escapeHTML(file)}" aria-label="Ver fotografía ${index + 1}" aria-pressed="${index === 0}"><img src="${asset(file)}" alt="${piece.name} · Vista ${index + 1}" width="58" height="75"/></button>`).join('')}</div></div><div><p class="dialog-eyebrow">ARCHIVO DE AUTOR</p><h2 id="dialog-title">${piece.name}</h2><span class="product-price ${piece.price === null ? 'made-to-measure' : ''}">${piece.priceLabel || currency(piece.price)}</span><p class="product-description">${piece.description}</p><p class="product-spec">${piece.subtitle}<br/>Diseño de autor · Santiago, Chile</p><div class="product-actions">${processButton}<button class="button button-solid" data-add="${id}">${bag.has(id) ? 'Ver mi bolsa' : 'Agregar a mi bolsa'}</button><button class="button button-outline" data-consult="${id}">Consultar esta pieza</button><button class="text-link save-text" data-save="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'Quitar de guardados' : 'Guardar esta pieza'}</button><button class="text-link product-care-trigger" data-open="care">Guía de lavado y cuidado →</button></div><p class="product-small">Cada encargo comienza con una conversación. Escríbenos para conocer disponibilidad, medidas y tiempos de confección.</p></div></div>`;
+}
+
+function renderProcess(id) {
+  const journal = processJournals[id];
+  if (!journal) return;
+  const cards = journal.stages.map((stage) => `
+    <article class="process-card">
+      <div class="process-media">
+        <img src="${stage.image}" alt="${escapeHTML(stage.alt)}" loading="lazy" />
+      </div>
+      <div class="process-body">
+        <span class="process-stage mono">${stage.index} · ${stage.title}</span>
+        <h3>${stage.title}</h3>
+        <p>${stage.copy}</p>
+      </div>
+    </article>
+  `).join('');
+
+  content.innerHTML = `
+    <p class="dialog-eyebrow">${journal.eyebrow}</p>
+    <h2 id="dialog-title">${journal.title}</h2>
+    <p class="process-lead">${journal.lead}</p>
+    <div class="process-timeline">${cards}</div>
+    <div class="process-closing">
+      <div class="process-closing-copy">
+        <span class="label">Confección a medida · Atelier IARA</span>
+        <p>Si quieres imaginar tu propia lectura de esta silueta, conversemos sobre medidas, telas y tiempos en el taller.</p>
+      </div>
+      <div class="process-closing-actions">
+        <button class="button button-solid" data-consult="${id}">Solicitar mi versión a medida</button>
+        <button class="text-link" data-product="${id}">Volver a la ficha de la pieza ${icon('arrow')}</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCare() {
+  const items = careRules.map((rule) => `
+    <button type="button" class="care-item${rule.wide ? ' care-item--wide' : ''}" role="listitem" data-care-toggle aria-expanded="false">
+      <span class="care-item-top"><span class="care-index mono">${rule.index}</span><span class="care-hint mono" aria-hidden="true">+</span></span>
+      <svg class="care-icon" aria-hidden="true"><use href="#icon-${rule.icon}"/></svg>
+      <h3>${rule.title}</h3>
+      <span class="care-tip"><span class="care-tip-inner">${rule.tip}</span></span>
+    </button>
+  `).join('');
+
+  content.innerHTML = `
+    <div class="care-modal-banner">
+      <svg class="care-watermark" aria-hidden="true"><use href="#icon-eye-sun"/></svg>
+      <p class="dialog-eyebrow">MANUAL DE CONSERVACIÓN // ATELIER IARA</p>
+      <h2 id="dialog-title">Lavado y Cuidado</h2>
+      <p class="dialog-intro">Cada prenda de IARA nace de horas de oficio, estructura y detalle artesanal. Pasa el cursor o toca cada indicación para conocer cómo conservar mejor tu pieza.</p>
+    </div>
+    <div class="care-grid care-grid--modal" role="list" aria-label="Indicaciones de lavado y cuidado">${items}</div>
+    <div class="care-modal-foot">
+      <p class="care-quote">“Cuidar también es prolongar la vida”</p>
+      <a class="care-handle mono" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer">@iara.designn ${icon('arrow')}</a>
+    </div>
+  `;
 }
 
 function renderCommission() {
@@ -364,17 +548,22 @@ function renderBridal() {
 }
 
 function renderMenu() {
-  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#taller" data-close-link>Taller</a><a href="#creadora" data-close-link>Detrás de IARA</a></nav><div class="menu-contact"><a class="button button-solid" href="${whatsappURL}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp a IARA">${icon("whatsapp")} Conversar por WhatsApp</a><a class="button button-outline" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer" aria-label="Ir al Instagram de IARA">${icon("instagram")} @iara.designn</a></div><button class="text-link menu-saved" data-open="saved">Mis guardados (${saved.size})</button><p class="story-signature">con amor, IARA</p>`;
+  content.innerHTML = `<p class="dialog-eyebrow">DISEÑO DE AUTOR · SANTIAGO, CHILE</p><h2 id="dialog-title">El universo IARA</h2><nav class="dialog-menu" aria-label="Menú móvil"><a href="#archivo" data-close-link>Archivo</a><button data-open="commission">A medida</button><a href="#taller" data-close-link>Taller</a><a href="#creadora" data-close-link>Detrás de IARA</a><a href="#cuidado" data-close-link>Cuidado</a></nav><div class="menu-contact"><a class="button button-solid" href="${whatsappURL}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp a IARA">${icon("whatsapp")} Conversar por WhatsApp</a><a class="button button-outline" href="https://www.instagram.com/iara.designn/" target="_blank" rel="noopener noreferrer" aria-label="Ir al Instagram de IARA">${icon("instagram")} @iara.designn</a></div><button class="text-link menu-saved" data-open="saved">Mis guardados (${saved.size})</button><p class="story-signature">con amor, IARA</p>`;
 }
 
 function showView(view) {
-  const renderers = { archive: renderArchive, saved: renderSaved, bag: renderBag, search: renderSearch, commission: renderCommission, story: renderStory, bridal: renderBridal, menu: renderMenu };
-  if (renderers[view]) openPanel(view, renderers[view]);
+  const renderers = { archive: renderArchive, saved: renderSaved, bag: renderBag, search: renderSearch, commission: renderCommission, story: renderStory, bridal: renderBridal, menu: renderMenu, care: renderCare };
+  if (renderers[view]) openPanel(view, renderers[view], view === 'care');
 }
 
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('button, a');
   if (!button) return;
+  if (button.hasAttribute('data-care-toggle')) {
+    const isExpanded = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!isExpanded));
+    return;
+  }
   if (button.dataset.folderTap || button.dataset.folderJump || button.dataset.folderExpand || button.dataset.lightboxNext) {
     const [name, target] = (button.dataset.folderTap || button.dataset.folderJump || button.dataset.folderExpand || button.dataset.lightboxNext).split(':');
     const state = folderState[name];
@@ -397,7 +586,24 @@ document.addEventListener('click', async (event) => {
   }
   if (button.hasAttribute('data-close-link')) {
     event.preventDefault();
-    closePanel(() => { window.location.hash = button.getAttribute('href'); });
+    const targetHash = button.getAttribute('href');
+    closePanel(() => {
+      if (window.location.hash.toLowerCase() === targetHash.toLowerCase() && ['#cuidado', '#lavado'].includes(targetHash.toLowerCase())) {
+        focusCareSection();
+      } else {
+        window.location.hash = targetHash;
+      }
+    });
+    return;
+  }
+  if (button.matches('a[href="#cuidado"], a[href="#lavado"]')) {
+    const targetHash = button.getAttribute('href').toLowerCase();
+    if (window.location.hash.toLowerCase() === targetHash) {
+      event.preventDefault();
+      focusCareSection();
+    } else {
+      revealCareSectionImmediately();
+    }
     return;
   }
   if (button.hasAttribute('data-close')) { closePanel(); return; }
@@ -414,6 +620,11 @@ document.addEventListener('click', async (event) => {
   if (button.dataset.open) {
     if (button.dataset.open === 'commission') commissionPreset = '';
     showView(button.dataset.open);
+    return;
+  }
+  if (button.dataset.process) {
+    openPanel(`process:${button.dataset.process}`, () => renderProcess(button.dataset.process), true);
+    return;
   }
   if (button.dataset.product) openPanel(`product:${button.dataset.product}`, () => renderProduct(button.dataset.product), true);
   if (button.dataset.collection) openPanel('archive', () => renderArchive(button.dataset.collection));
